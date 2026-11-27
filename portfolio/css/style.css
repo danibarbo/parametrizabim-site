@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Portfólio Institucional 2026 — Parametriza BIM
+   Estrutura:
+     1. Fontes
+     2. Página e escala dos slides
+     3. Elementos (formas, imagens, textos, links)
+     4. Botões (cartões clicáveis) e sumário
+     5. Indicador de página
+   ========================================================================== */
+
+
+/* 1. FONTES ---------------------------------------------------------------
+   O PowerPoint usa "Aptos Display" (fonte da Microsoft que não pode ser embutida
+   em sites). Aqui ela é substituída pela fonte livre "Roboto", embutida na pasta
+   /fonts, ajustada para a mesma largura do Aptos Display: assim o texto quebra nas
+   mesmas linhas do PowerPoint em qualquer computador.
+
+   Para trocar a fonte do texto, altere --fonte-texto.
+   Para deixar a fonte mais larga ou mais estreita, altere --largura-texto
+   (de 75% a 100%). */
+
+@font-face {
+  font-family: "Roboto Embutida";
+  font-weight: 100 900;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  src: url("../fonts/roboto-var.woff") format("woff");
+}
+@font-face {
+  font-family: "Roboto Embutida";
+  font-weight: 100 900;
+  font-stretch: 75% 100%;
+  font-style: italic;
+  src: url("../fonts/roboto-var-italic.woff") format("woff");
+}
+
+/* Calibri (tema do PowerPoint) -> Carlito, mesma métrica */
+@font-face { font-family: "Carlito Embutida"; font-weight: 400; src: url("../fonts/carlito-regular.woff") format("woff"); }
+@font-face { font-family: "Carlito Embutida"; font-weight: 700; src: url("../fonts/carlito-bold.woff") format("woff"); }
+
+/* Substituta do "Arial Black": usada só se o computador não tiver a original */
+@font-face { font-family: "Archivo Black Embutida"; font-weight: 100 900; src: url("../fonts/archivoblack.woff") format("woff"); }
+
+:root {
+  --fonte-texto:   "Roboto Embutida", "Segoe UI", Arial, sans-serif;           /* "Aptos Display" do PowerPoint */
+  --largura-texto: 78%;
+  --fonte-calibri: "Calibri", "Carlito Embutida", Carlito, Arial, sans-serif;  /* tema "Calibri" do PowerPoint */
+  --fonte-arial:   Arial, "Liberation Sans", Arimo, Helvetica, sans-serif;
+  --fonte-titulo:  "Arial Black", "Archivo Black Embutida", "Archivo Black", Arial, sans-serif;
+
+  --azul-marca: #027fc1;   /* azul dos títulos (mesmo azul do site) */
+
+  --slide-w: 1055;      /* largura do slide em px (igual ao PowerPoint) */
+  --slide-h: 1491;      /* altura do slide em px */
+  --escala: 1;          /* ajustada por js/deck.js para caber na janela */
+}
+
+.ff-aptos       { font-family: var(--fonte-texto); font-stretch: var(--largura-texto); }
+.ff-calibri     { font-family: var(--fonte-calibri); }
+.ff-arial       { font-family: var(--fonte-arial); }
+.ff-arial-black { font-family: var(--fonte-titulo); }
+
+
+/* 2. PÁGINA E ESCALA DOS SLIDES ------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;            /* a página nunca rola: quem troca de slide é o js/deck.js */
+  background: #02070f;         /* cor das laterais quando a janela é mais larga que o slide */
+  overscroll-behavior: none;
+  touch-action: none;
+  scroll-behavior: auto;       /* sem rolagem suave */
+}
+
+body {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  font-family: var(--fonte-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+.svg-defs { position: absolute; width: 0; height: 0; }
+
+/* Um slide por vez; os demais ficam ocultos (troca instantânea, sem animação) */
+.slide-frame {
+  position: fixed;
+  inset: 0;
+  display: none;
+}
+.slide-frame.is-active { display: block; }
+
+/* O slide tem sempre o tamanho original e é reduzido/ampliado por inteiro,
+   mantendo a proporção vertical, centralizado na janela. */
+.slide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--slide-w) * 1px);
+  height: calc(var(--slide-h) * 1px);
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--escala));
+  transform-origin: center center;
+  background: #02070f;
+}
+
+
+/* 3. ELEMENTOS ------------------------------------------------------------- */
+
+.el { position: absolute; margin: 0; }
+
+.pic { overflow: hidden; }
+.pic img {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  display: block;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.shape.text {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Parágrafos: espaçamento e alinhamento vêm do style de cada <p> */
+.shape p { margin: 0; }
+
+/* Marcador de lista (•, 1., 2. ...) */
+.bu { display: inline-block; text-indent: 0; text-align: left; }
+
+/* Área clicável de links colocada sobre a forma original */
+.el-link {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  cursor: pointer;
+}
+.el-link:focus-visible { outline: 2px solid #027fc1; outline-offset: 2px; }
+
+.line { overflow: visible; }
+
+
+.slide a { color: inherit; text-decoration: inherit; }
+
+
+/* 4. BOTÕES (cartões clicáveis) e SUMÁRIO ---------------------------------
+   Mesmo efeito dos botões/cartões do site parametrizabim.com:
+   sobe 3px ao passar o mouse, transição de 0,2s e cursor de mão.
+   Cada cartão é um <a class="botao" href="#">. Enquanto o href for "#" o clique
+   não faz nada; para ativar, troque "#" pelo endereço da página (ex.: href="servicos/automacao.html"). */
+
+.botao {
+  position: absolute;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+/* o slide é reduzido por "scale": dividir por --escala mantém os 3px reais na tela */
+.botao:hover,
+.botao:focus-visible { transform: translateY(calc(-3px / var(--escala))); }
+.botao:focus-visible { outline: 2px solid var(--azul-marca); outline-offset: 4px; }
+
+/* Itens do sumário (slide 2): mesmo efeito dos botões + texto azul */
+.sumario-item {
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.2s, color 0.2s;
+}
+.sumario-item:hover,
+.sumario-item:focus-visible { transform: translateY(calc(-3px / var(--escala))); outline: none; }
+.sumario-item:hover,
+.sumario-item:hover *,
+.sumario-item:focus-visible,
+.sumario-item:focus-visible * { color: var(--azul-marca) !important; }
+
+
+/* 5. INDICADOR DE PÁGINA --------------------------------------------------- */
+
+.pager {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(2, 7, 15, 0.72);
+  color: #fff;
+  font: 12px/1 var(--fonte-arial);
+  touch-action: manipulation;
+}
+.pager button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  padding: 6px;
+  cursor: pointer;
+}
+.pager button:hover { color: #027fc1; }
+.pager button:disabled { opacity: 0.3; cursor: default; }

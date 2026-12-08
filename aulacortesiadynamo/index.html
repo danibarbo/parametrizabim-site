@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automação BIM com IA | Aula de cortesia ParametrizaBIM</title>
+<meta name="description" content="Aula online e gratuita de automação BIM com Dynamo, pyRevit e Python com apoio de IA. Cortesia exclusiva da ParametrizaBIM para a Equipe 4 - Trimble.">
+<link rel="icon" href="assets/logo-parametrizabim.png">
+
+<!--
+  =====================================================================
+  DADOS EDITÁVEIS DA AULA
+  Altere SOMENTE o texto entre aspas abaixo e salve o arquivo.
+  Esse texto aparece automaticamente em todos os lugares da página.
+  =====================================================================
+-->
+<script>
+  var AULA = {
+    data:    "A definir",            // ex.: "15 de janeiro de 2027 (quinta-feira)"
+    horario: "A definir",            // ex.: "19h (horário de Brasília)"
+    duracao: "cerca de 2h15",        // duração aproximada
+    grupo:   "https://chat.whatsapp.com/GQySixVugUKH8qXS2gJiI5",   // link do grupo da turma no WhatsApp. Vazio = esconde o botão.
+    forms:   "https://forms.cloud.microsoft/r/c1TaFBzeYS"                    // link do Microsoft Forms (Coletar respostas > Copiar link). Vazio = mostra o aviso de pendente.
+  };
+</script>
+<!-- ===================== FIM DOS DADOS EDITÁVEIS ===================== -->
+<!--
+  GUIA DE EDIÇÃO DOS CARDS
+  • Cada card é <a class="card ..." href="#">. Com href="#" o clique não faz nada.
+  • Quando existir uma página para o card, troque "#" pelo endereço (ex.: href="conteudo/dynamo.html").
+  • Passar o mouse = o card sobe 3px, ganha borda azul e sombra.
+-->
+
+<style>
+  :root{
+    --navy:#031638; --blue:#027fc1; --blue-dark:#01649a; --grey:#808080;
+    --ink:#1f2933; --muted:#5b6670; --bg:#f4f6f9; --card:#ffffff; --line:#e2e8f0;
+    --wa:#1f9d55;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);
+       background:var(--bg);line-height:1.6;font-size:17px}
+  a{color:var(--blue-dark)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+
+  /* Cabeçalho */
+  header.hero{background:linear-gradient(90deg,rgba(2,10,24,.70) 0%,rgba(2,10,24,.35) 50%,rgba(2,10,24,0) 100%),url(assets/header-fundo.jpg) center/cover no-repeat,var(--navy);color:#fff;padding:28px 0 56px}
+  .topbar{display:flex;align-items:center;gap:14px;margin-bottom:40px}
+  .topbar img{height:80px;width:auto}
+  .topbar .brand{font-weight:700;letter-spacing:.5px;font-size:24px}
+  .tag{display:inline-block;background:rgba(2,127,193,.22);border:1px solid rgba(2,127,193,.6);
+       color:#cfe8f7;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600;margin-bottom:16px}
+  h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 16px}
+  h1 span{color:#4fb3ea}
+  .lead{font-size:clamp(17px,2.2vw,20px);color:#d6e2ef;max-width:760px;margin:0 0 28px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:30px}
+  .fact{display:block;color:#fff;text-decoration:none;background:rgba(3,22,56,.55);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;
+        cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+  .fact:hover,.fact:focus-visible{transform:translateY(-3px);border-color:#4fb3ea;background:rgba(2,127,193,.25)}
+  .fact small{display:block;color:#9fb4ca;font-size:13px;text-transform:uppercase;letter-spacing:.6px}
+  .fact strong{font-size:18px}
+  .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;border-radius:10px;
+       padding:13px 22px;font-size:16px;border:0;cursor:pointer}
+  .btn-primary{background:var(--blue);color:#fff}
+  .btn-primary:hover{background:var(--blue-dark)}
+  .btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+  .btn-ghost:hover{background:rgba(255,255,255,.08)}
+  .actions{display:flex;flex-wrap:wrap;gap:12px}
+
+  /* Seções */
+  section{padding:56px 0}
+  section.alt{background:#fff}
+  h2{font-size:clamp(24px,3.4vw,32px);color:var(--navy);margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 28px;max-width:760px}
+
+  .notice{background:#eaf5fc;border-left:5px solid var(--blue);border-radius:10px;padding:18px 22px;margin-top:-28px;
+          position:relative;box-shadow:0 6px 20px rgba(3,22,56,.08)}
+  .notice p{margin:0}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;
+        color:inherit;text-decoration:none;cursor:pointer;
+        transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--blue);
+        box-shadow:0 10px 26px rgba(2,127,193,.18)}
+  .card:hover h3,.card:focus-visible h3{color:var(--blue-dark)}
+  section.alt .card{background:var(--bg)}
+  .card h3{margin:0 0 6px;color:var(--navy);font-size:19px}
+  .card p{margin:0;color:var(--muted)}
+  .num{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;
+       font-weight:700;align-items:center;justify-content:center;margin-bottom:10px}
+
+  .tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .tools span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px}
+
+  .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+  .person{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;
+          color:inherit;text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .person:hover,.person:focus-visible{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 10px 26px rgba(2,127,193,.18)}
+  .person .top{display:flex;align-items:center;gap:16px}
+  .person img{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--blue)}
+  .person h3{margin:0;color:var(--navy);font-size:21px}
+  .person .role{color:var(--blue-dark);font-weight:600;font-size:15px}
+  .person p{margin:0;color:var(--muted);font-size:16px}
+
+  .form-slot{border:2px dashed #e0a800;background:#fff8e1;border-radius:14px;padding:26px;text-align:center;color:#6b5900}
+  .form-live iframe{width:100%;min-height:760px;border:0;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(3,22,56,.08)}
+  .form-alt{margin-top:12px;text-align:center}
+  .btn-outline{background:#fff;color:var(--blue-dark);border:2px solid var(--blue)}
+  .btn-outline:hover{background:#eaf5fc}
+  [hidden]{display:none !important}
+  .grupo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;
+         background:#eafaf0;border:1px solid #bfe6c8;border-radius:14px;padding:18px 22px}
+  .grupo p{margin:0;color:#1f5133}
+  .btn-wa{background:#1f9d55;color:#fff}
+  .btn-wa:hover{background:#178246}
+  .lgpd{font-size:14px;color:var(--muted);margin-top:14px}
+
+  .contact{background:var(--navy);color:#fff}
+  .contact h2{color:#fff}
+  .contact .sub{color:#c9d6e4}
+  .contact-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .contact-list a{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+                  color:#fff;text-decoration:none;border-radius:12px;padding:16px 18px}
+  .contact-list a:hover{background:rgba(255,255,255,.13)}
+  .contact-list svg{flex:0 0 auto}
+  .contact-list small{display:block;color:#9fb4ca;font-size:13px}
+  .contact-list strong{font-size:16px;word-break:break-word}
+
+  footer{background:#020e24;color:#8ea2b8;font-size:14px;padding:22px 0;text-align:center}
+
+  :focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+  @media (max-width:560px){
+    body{font-size:16px}
+    .topbar img{height:52px}
+    .actions .btn{width:100%;justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <img src="assets/logo-parametrizabim.png" alt="Logo ParametrizaBIM">
+      <span class="brand">ParametrizaBIM</span>
+    </div>
+
+    <span class="tag">Aula online e gratuita · Cortesia exclusiva</span>
+    <h1>Automação BIM com IA:<br><span>do Dynamo ao pyRevit</span></h1>
+    <p class="lead">Uma aula introdutória para ver, na prática, como criar automações reais no Revit com Dynamo, pyRevit e Python com apoio de IA, e como validar o código antes de confiar nele.</p>
+
+    <div class="facts">
+      <a class="fact card-link" href="#"><small>Data</small><strong data-aula="data">A definir</strong></a>
+      <a class="fact card-link" href="#"><small>Horário</small><strong data-aula="horario">A definir</strong></a>
+      <a class="fact card-link" href="#"><small>Duração aproximada</small><strong data-aula="duracao">cerca de 2h15</strong></a>
+      <a class="fact card-link" href="#"><small>Onde</small><strong>Online, pelo Microsoft Teams</strong></a>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="#inscricao">Quero participar</a>
+      <a class="btn btn-ghost" href="#conteudo">Ver o conteúdo</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="notice" role="note">
+    <p><strong>Aula de cortesia.</strong> Esta aula é oferecida pela ParametrizaBIM como cortesia exclusiva para os membros da <strong>Equipe 4 - Trimble</strong> da <strong>3ª Jornada Implementa BIM</strong>. A aula não tem vínculo com a Conexão BIM, empresa organizadora do evento.</p>
+  </div>
+</div>
+
+<section id="conteudo">
+  <div class="wrap">
+    <h2>O que você vai ver</h2>
+    <p class="sub">A aula é demonstrativa: você acompanha tudo ao vivo e não precisa ter licença do Revit nem conta no Claude para participar.</p>
+
+    <div class="grid">
+      <a class="card" href="#"><span class="num">1</span><h3>Dynamo na prática</h3><p>Exemplos simples e uma rotina real e complexa que preenche em sequência o título das vigas, apresentada e discutida passo a passo.</p></a>
+      <a class="card" href="#"><span class="num">2</span><h3>pyRevit por dentro</h3><p>Como funciona a estrutura de pastas, como colocar o seu script numa guia do Revit e onde estudar na documentação para criar novas ferramentas.</p></a>
+      <a class="card" href="#"><span class="num">3</span><h3>Automação escolhida pela turma</h3><p>Você traz uma tarefa repetitiva do dia a dia e, juntos, desenvolvemos ao vivo uma solução em Python no pyRevit com apoio do Claude.</p></a>
+      <a class="card" href="#"><span class="num">4</span><h3>Quando a IA erra</h3><p>Um caso real de conflito entre Python 3 e IronPython 2.7: como reconhecer o erro, entender a causa e corrigir o código.</p></a>
+      <a class="card" href="#"><span class="num">5</span><h3>Validação humana do código</h3><p>Uma ferramenta que mostra o que o código faz linha por linha, para revisar antes de rodar no modelo.</p></a>
+      <a class="card" href="#"><span class="num">6</span><h3>Aplicações do Anderson</h3><p>Um exemplo com IFC e outro de criação de rotinas LISP para AutoCAD, mostrando a automação além do Revit.</p></a>
+    </div>
+
+    <div class="tools" aria-label="Ferramentas usadas na aula">
+      <span>Autodesk Revit 2027 (inglês)</span><span>Dynamo for Revit</span><span>pyRevit 7.1</span><span>Python</span><span>Claude Desktop</span>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="instrutores">
+  <div class="wrap">
+    <h2>Quem conduz a aula</h2>
+    <p class="sub">Uma aula da ParametrizaBIM com participação especial do engenheiro Anderson Chaurais.</p>
+
+    <div class="people">
+      <a class="person card-link" href="#">
+        <div class="top">
+          <img src="assets/danilo-barbosa.jpg" alt="Foto de Danilo Barbosa">
+          <div><h3>Eng. Danilo Barbosa</h3><div class="role">Instrutor · ParametrizaBIM</div></div>
+        </div>
+        <p>Danilo Barbosa é Engenheiro Civil, especialista em BIM (Building Information Modeling) pelo IPOG, com 10 anos de atuação na área.</p>
+        <p>Fundador da Parametriza BIM, atua na implantação BIM em escritórios de engenharia estrutural e empresas do setor de pré-fabricados de concreto, com foco em estruturação de processos, padronização, automação e capacitação de equipes. Sua experiência combina gestão BIM e desenvolvimento de soluções com Dynamo, Python e pyRevit, com foco no aumento da produtividade, confiabilidade das informações e evolução da maturidade BIM. Também atua como palestrante em temas relacionados à parametrização, design generativo e automação de processos.</p>
+      </a>
+      <a class="person card-link" href="#">
+        <div class="top">
+          <img src="assets/anderson-chaurais.jpg" alt="Foto de Anderson Chaurais">
+          <div><h3>Eng. Anderson Chaurais</h3><div class="role">Participação especial</div></div>
+        </div>
+        <p>Anderson Chaurais é Engenheiro Civil, com mais de 15 anos de experiência no setor da construção civil, com atuação em estruturas metálicas e Light Steel Frame (LSF). É pós-graduado em Estruturas Metálicas e em BIM Management pela PUC Minas, além de membro da buildingSMART Brasil.</p>
+        <p>Diretor Técnico da MVT Engenharia, atua no desenvolvimento de projetos estruturais em Light Steel Frame, com foco em soluções para edificações residenciais. Possui experiência em engenharia aplicada à construção industrializada, coordenação BIM e desenvolvimento de soluções voltadas à racionalização e eficiência dos sistemas construtivos.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="inscricao">
+  <div class="wrap">
+    <h2>Inscrição</h2>
+    <p class="sub">Preencha seus dados para receber o link da aula no Teams.</p>
+
+    <!-- O formulário aparece aqui sozinho quando o link do Forms for colado em AULA.forms, no topo do arquivo. -->
+    <div class="form-slot" id="form-pendente">
+      <strong>[PENDENTE] Espaço reservado para o formulário de inscrição do Microsoft Forms.</strong><br>
+      O link ainda não existe. Enquanto isso, as inscrições podem ser feitas pelos contatos abaixo.
+    </div>
+    <div class="form-live" id="form-ativo" hidden>
+      <iframe id="form-iframe" title="Formulário de inscrição" loading="lazy" allowfullscreen></iframe>
+      <div class="form-alt">
+        <a class="btn btn-outline" id="form-botao" href="#" target="_blank" rel="noopener">O formulário não abriu? Clique aqui para preencher em outra aba</a>
+      </div>
+    </div>
+    <div class="grupo" id="grupo" hidden>
+      <p><strong>Já se inscreveu?</strong> Entre no grupo da turma para receber o link da aula e os avisos.</p>
+      <a class="btn btn-wa" id="grupo-botao" href="#" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
+        Entrar no grupo do WhatsApp</a>
+    </div>
+    <p class="lgpd">Os dados informados serão usados pela ParametrizaBIM somente para organizar esta aula e enviar comunicações sobre ela. Para corrigir ou excluir seus dados, escreva para <a href="mailto:danilo@parametrizabim.com">danilo@parametrizabim.com</a>.</p>
+  </div>
+</section>
+
+<section class="contact" id="contato">
+  <div class="wrap">
+    <h2>Quer ir além da aula introdutória?</h2>
+    <p class="sub">Fale com a ParametrizaBIM e solicite a cotação de um curso completo de automação BIM para você ou sua equipe.</p>
+    <div class="contact-list">
+      <a href="https://wa.me/5511925763227?text=Ol%C3%A1%2C%20Danilo!%20Gostaria%20de%20uma%20cota%C3%A7%C3%A3o%20do%20curso%20completo%20de%20automa%C3%A7%C3%A3o%20BIM%20com%20IA." target="_blank" rel="noopener">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#25d366" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>
+        <span><small>WhatsApp</small><strong>+55 11 92576-3227</strong></span>
+      </a>
+      <a href="tel:+5511925763227">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4fb3ea" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+        <span><small>Telefone</small><strong>+55 11 92576-3227</strong></span>
+      </a>
+      <a href="mailto:danilo@parametrizabim.com?subject=Cota%C3%A7%C3%A3o%20-%20Curso%20de%20automa%C3%A7%C3%A3o%20BIM%20com%20IA">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4fb3ea" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
+        <span><small>E-mail</small><strong>danilo@parametrizabim.com</strong></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">ParametrizaBIM · Aula de cortesia para a Equipe 4 - Trimble</div>
+</footer>
+
+<script>
+  // Aplica os dados editáveis do topo do arquivo em todos os campos marcados.
+  document.querySelectorAll('[data-aula]').forEach(function (el) {
+    var chave = el.getAttribute('data-aula');
+    if (AULA[chave]) { el.textContent = AULA[chave]; }
+  });
+
+  // Formulário: se houver link em AULA.forms, mostra o Forms incorporado e o botão de reserva.
+  if (AULA.forms) {
+    var link = AULA.forms;
+    var embed = link + (link.indexOf('?') > -1 ? '&' : '?') + 'embed=true';
+    document.getElementById('form-iframe').src = embed;
+    document.getElementById('form-botao').href = link;
+    document.getElementById('form-ativo').hidden = false;
+    document.getElementById('form-pendente').hidden = true;
+  }
+
+  // Grupo do WhatsApp: mostra o botão se houver link em AULA.grupo.
+  if (AULA.grupo) {
+    document.getElementById('grupo-botao').href = AULA.grupo;
+    document.getElementById('grupo').hidden = false;
+  }
+
+  // Cards com href="#" ainda não têm destino: o clique não faz nada (nem rola a página).
+  document.querySelectorAll('a.card[href="#"], a.card-link[href="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+</script>
+</body>
+</html>
